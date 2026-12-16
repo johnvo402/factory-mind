@@ -224,7 +224,7 @@ public sealed class GeminiAiToolPlanner : IAiToolPlanner {
 
     private sealed record GeminiTextPart(string Text);
     private sealed record GeminiTool(IReadOnlyList<GeminiFunctionDeclaration> FunctionDeclarations);
-    private sealed record GeminiFunctionDeclaration(string Name, string Description, JsonElement Parameters);
+    private sealed record GeminiFunctionDeclaration(string Name, string Description, JsonElement ParametersJsonSchema);
     private sealed record GeminiToolConfig(GeminiFunctionCallingConfig FunctionCallingConfig);
     private sealed record GeminiFunctionCallingConfig(string Mode);
     private sealed record GeminiGenerationConfig(int MaxOutputTokens);
