@@ -826,7 +826,8 @@ GitHub Actions chạy trên mọi push và pull request vào `main`:
 - Chạy backend và frontend tests.
 - Audit production npm dependencies.
 - Publish API và frontend build artifacts.
-- Với push vào `main`, sau khi backend và frontend đều xanh, build và publish hai Docker images lên GHCR:
+- Khi backend và frontend đều xanh, build API/frontend và MinIO từ source đã pin, rồi kiểm tra migration idempotent, production smoke và backup/restore trên runner cô lập. Pull request chạy các kiểm tra container này nhưng không publish image.
+- Chỉ push vào `main` mới publish hai Docker images đã vượt qua toàn bộ kiểm tra lên GHCR:
   - `ghcr.io/johnvo402/factory-mind-api:prod`
   - `ghcr.io/johnvo402/factory-mind-frontend:prod`
   - Cả hai image đồng thời có immutable full commit-SHA tag dùng cho deployment.
