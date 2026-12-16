@@ -1,12 +1,56 @@
 # Hướng dẫn chạy dev và prod
 
 Chạy lệnh từ thư mục gốc repository. Dev dùng `compose.yaml` cho PostgreSQL và MinIO;
-API và Angular chạy trên host. Prod dùng `compose.prod.yaml` cho cả PostgreSQL, MinIO,
-one-shot migration, API và frontend Nginx.
+thêm `compose.full.yaml` để chạy cả API và frontend trong Docker, hoặc chạy API và Angular
+trên host. Prod dùng `compose.prod.yaml` cho PostgreSQL, MinIO, one-shot migration, API
+và frontend Nginx.
 
 ## Dev trên Windows / PowerShell
 
-Cần Docker Desktop đang chạy, .NET SDK/runtime 9 và Node.js `24.18.1`.
+### Toàn bộ ứng dụng trong Docker
+
+Dùng `.env.local` hiện có để build API, frontend, PostgreSQL và MinIO cùng nhau:
+
+```powershell
+docker compose --env-file .env.local -f compose.yaml -f compose.full.yaml up -d --build --wait --wait-timeout 180
+docker compose --env-file .env.local -f compose.yaml -f compose.full.yaml ps
+```
+
+UI ở `http://127.0.0.1:4200`, API ở `http://127.0.0.1:5047`. Có thể đặt
+`FRONTEND_PORT` và `API_PORT` nếu cần đổi cổng. API nhận cấu hình từ `.env.local`;
+chỉ địa chỉ PostgreSQL/MinIO được đổi sang DNS nội bộ Docker. Không đưa secret vào image.
+`ASPNETCORE_ENVIRONMENT=Development` trong env bật migration và seed demo idempotent.
+Các volume hiện có được giữ nguyên. Đây là cấu hình local; production dùng runbook riêng.
+
+Khi stack healthy, seed thêm kịch bản BOM, Routing, Work Center/calendar, tồn kho và lệnh
+Planned/Released/InProgress/Completed/Cancelled qua API thật:
+
+```powershell
+python scripts/development/seed-and-smoke.py --env-file .env.local
+```
+
+Script chỉ nhận env Development, dùng tài khoản demo và không in token/password. Nó dùng lại
+các mã `DEMO-*`/`PO-DEMO-*` nếu đã có; không reset database. Kịch bản hoàn thành một lệnh
+bằng cấp phát hai kho và chạy công đoạn tuần tự, tạo tồn kho thành phẩm thật. Báo cáo tại
+`.var/local-smoke.json` gồm các kiểm tra HTTP/quyền Manager/User và template/preview/import
+của cả năm loại Excel. Chạy lại kiểm tra thêm cơ chế từ chối import trùng mã.
+
+Để kiểm tra thêm PDF upload, background parsing/embedding, Knowledge Search, chat SSE có
+citation và AI Release proposal/confirmation bằng Gemini thật đã cấu hình trong env:
+
+```powershell
+python scripts/development/seed-and-smoke.py --env-file .env.local --live-ai
+```
+
+Tùy chọn này dùng quota Gemini, tạo một conversation và một lệnh demo riêng để xác nhận Release.
+Lỗi provider/quota được báo là lỗi kiểm tra, không thay bằng mock.
+
+```powershell
+docker compose --env-file .env.local -f compose.yaml -f compose.full.yaml stop
+```
+
+Nếu chạy API/Angular trực tiếp trên host theo các bước dưới đây, cần Docker Desktop,
+.NET SDK/runtime 9 và Node.js `24.18.1`.
 Chỉ có .NET 10 không đủ để chạy ứng dụng target .NET 9 theo cấu hình mặc định.
 
 ### 1. Cấu hình
