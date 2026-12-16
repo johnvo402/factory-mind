@@ -34,6 +34,7 @@ export const API_ROUTES = {
   },
   documents: {
     root: `${API_BASE}/documents`,
+    content: (documentId: string) => `${API_BASE}/documents/${documentId}/content`,
     process: (documentId: string) => `${API_BASE}/documents/${documentId}/process`,
     reindex: `${API_BASE}/documents/reindex`,
   },

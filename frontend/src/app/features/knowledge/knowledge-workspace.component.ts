@@ -3,10 +3,11 @@ import { Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { UiIconComponent } from '../../shared/ui/ui-icon.component';
 import { KnowledgeDocument } from './knowledge.models';
 import { KnowledgeStore } from './knowledge.store';
+import { DocumentViewerComponent } from './document-viewer.component';
 
 @Component({
   selector: 'app-knowledge-workspace',
-  imports: [PercentPipe, UiIconComponent],
+  imports: [PercentPipe, UiIconComponent, DocumentViewerComponent],
   templateUrl: './knowledge-workspace.component.html',
   styleUrl: './knowledge-workspace.component.scss',
 })
@@ -15,6 +16,12 @@ export class KnowledgeWorkspaceComponent implements OnInit, OnDestroy {
   protected readonly title = signal('');
   protected readonly selectedFile = signal<File | null>(null);
   protected readonly query = signal('');
+  protected readonly preview = signal<{
+    documentId: string;
+    title: string;
+    fileName: string;
+    pageNumber: number;
+  } | null>(null);
   private pollId: ReturnType<typeof setInterval> | null = null;
 
   ngOnInit(): void {
@@ -52,6 +59,10 @@ export class KnowledgeWorkspaceComponent implements OnInit, OnDestroy {
     if (this.query().trim()) {
       void this.store.search(this.query());
     }
+  }
+
+  protected openDocument(documentId: string, title: string, fileName: string, pageNumber = 1): void {
+    this.preview.set({ documentId, title, fileName, pageNumber });
   }
 
   protected formatSize(bytes: number): string {

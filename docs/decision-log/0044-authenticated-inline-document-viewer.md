@@ -1,0 +1,9 @@
+# 0044 - Authenticated inline document viewer
+
+- **Decision:** Open uploaded PDFs inside an accessible UI dialog with PDF.js rendering. Native PDF iframe rendering was blank in the embedded browser during validation, so a bundled renderer provides consistent in-app viewing. Entry points are the Knowledge document list, search results and expanded Chat citations; search/citation links request the referenced page.
+- **API:** `GET /api/documents/{documentId}/content` dispatches an authenticated CQRS query. Resolve metadata by document ID and the current CompanyId before reading the stored object key; missing and foreign documents both return 404.
+- **Delivery:** Return the original bytes as `application/pdf` with inline Content-Disposition, private no-store caching, nosniff and range support for seekable streams. Storage failures return the existing controlled 503 Problem Details.
+- **UI:** Fetch through the existing authenticated HttpClient and pass bytes to PDF.js. Worker, font, CMap and WASM assets are served locally from the same pinned package. Render one page at a time, with page navigation and zoom; destroy loading/render tasks and revoke the download Blob URL on close/change. Tokens, object keys and storage credentials never appear in viewer URLs; the MinIO bucket remains private. Render only page canvases without executing document scripts or interactive links, with XFA disabled.
+- **UX:** Show filename/title, loading and retryable errors, close/backdrop/Escape handling and a download fallback. Viewing is independent of parsing/embedding status, so uploaded or failed-processing PDFs can still be inspected.
+- **Boundary:** Reuse the existing storage abstraction and 100 MB PDF upload constraint. PDF.js is the only new runtime library; no migration, public/presigned link, OCR or Office-file preview is added.
+- **Date:** 2026-12-17

@@ -74,7 +74,7 @@ Ngoài phạm vi hiện tại:
 | Authentication | Login, refresh-token rotation, logout và restore session khi SPA khởi động | Public cho login/refresh; logout theo session |
 | Chat | Conversation history, Markdown an toàn, Gemini streaming qua SSE | Mọi user đã đăng nhập |
 | Hybrid RAG | Route câu hỏi thành `Business`, `Knowledge` hoặc `Hybrid`; trả `[B#]` evidence và `[S#]` citations | Mọi user đã đăng nhập |
-| Knowledge | Upload PDF tối đa 100 MB, xem trạng thái, retry processing, semantic search và re-index | User upload/search; Manager/Admin re-index |
+| Knowledge | Upload PDF tối đa 100 MB, xem file trực tiếp, xem trạng thái, retry processing, semantic search và re-index | User upload/search/view; Manager/Admin re-index |
 | Machines | Quản lý máy vật lý theo Work Center; Running do thực thi công đoạn quản lý | Manager/Admin |
 | Materials | Quản lý nguyên liệu và đơn vị tính | Manager/Admin |
 | Products | Quản lý danh mục sản phẩm | Manager/Admin |
@@ -628,6 +628,7 @@ Tất cả business endpoints dùng prefix `/api` và tenant được lấy từ
 | `/api/ai/actions/{proposalId}/confirm` | `POST` | Reauthorize, revalidate, rồi release | Same Manager creator |
 | `/api/ai/actions/{proposalId}/cancel` | `POST` | Cancel pending proposal | Same creator |
 | `/api/documents` | `GET`, `POST` | Danh sách và upload PDF | Authenticated |
+| `/api/documents/{id}/content` | `GET` | Xem PDF gốc, có kiểm tra tenant và hỗ trợ byte range | Authenticated |
 | `/api/documents/{id}/process` | `POST` | Queue/retry document processing | Authenticated |
 | `/api/documents/reindex` | `POST` | Queue re-index ready documents | Manager/Admin |
 | `/api/knowledge/search` | `POST` | Semantic search theo Company | Authenticated |

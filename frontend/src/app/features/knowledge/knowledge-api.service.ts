@@ -13,6 +13,10 @@ export class KnowledgeApiService {
     return this.http.get<ApiResponse<KnowledgeDocument[]>>(API_ROUTES.documents.root);
   }
 
+  getContent(documentId: string): Observable<Blob> {
+    return this.http.get(API_ROUTES.documents.content(documentId), { responseType: 'blob' });
+  }
+
   upload(file: File, title?: string): Observable<ApiResponse<KnowledgeDocument>> {
     const form = new FormData();
     form.append('file', file);

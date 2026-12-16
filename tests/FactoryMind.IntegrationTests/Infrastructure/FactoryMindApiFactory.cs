@@ -104,19 +104,25 @@ public sealed class FactoryMindApiFactory(string connectionString) : WebApplicat
     }
 
     private sealed class TestFileStorage : IFileStorage {
-        public Task UploadAsync(
+        private readonly System.Collections.Concurrent.ConcurrentDictionary<string, byte[]> _objects = new();
+
+        public async Task UploadAsync(
             string objectKey,
             Stream content,
             long length,
             string contentType,
             CancellationToken cancellationToken) {
-            cancellationToken.ThrowIfCancellationRequested();
-            return Task.CompletedTask;
+            using var buffer = new MemoryStream();
+            await content.CopyToAsync(buffer, cancellationToken);
+            _objects[objectKey] = buffer.ToArray();
         }
 
         public Task<Stream> DownloadAsync(string objectKey, CancellationToken cancellationToken) {
             cancellationToken.ThrowIfCancellationRequested();
-            return Task.FromResult<Stream>(new MemoryStream());
+            if (!_objects.TryGetValue(objectKey, out var content)) {
+                throw new FileStorageException("Test object is unavailable.");
+            }
+            return Task.FromResult<Stream>(new MemoryStream(content, writable: false));
         }
     }
 

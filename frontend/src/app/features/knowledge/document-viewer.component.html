@@ -1,0 +1,56 @@
+<div class="viewer-backdrop" (click)="closed.emit()">
+  <section
+    class="viewer"
+    appDialogFocus
+    (dialogDismissed)="closed.emit()"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="document-viewer-title"
+    (click)="$event.stopPropagation()"
+  >
+    <header>
+      <div class="document-heading">
+        <h2 id="document-viewer-title">{{ documentTitle() }}</h2>
+        <p>{{ fileName() }}</p>
+      </div>
+      <button type="button" class="close" aria-label="Đóng xem tài liệu" (click)="closed.emit()">
+        <app-ui-icon name="x" />
+      </button>
+    </header>
+    @if (pageCount() > 0 && !error()) {
+      <nav class="viewer-toolbar" aria-label="Điều khiển xem PDF">
+        <button type="button" [disabled]="currentPage() <= 1" (click)="goToPage(currentPage() - 1)">Trang trước</button>
+        <label>Trang
+          <input type="number" aria-label="Trang PDF" min="1" [max]="pageCount()"
+            [value]="currentPage()" (change)="changePage($event)" />
+          / {{ pageCount() }}
+        </label>
+        <button type="button" [disabled]="currentPage() >= pageCount()" (click)="goToPage(currentPage() + 1)">Trang sau</button>
+        <div class="zoom-controls">
+          <button type="button" aria-label="Thu nhỏ" [disabled]="zoom() <= 0.5" (click)="changeZoom(-0.25)">−</button>
+          <span>{{ zoom() * 100 }}%</span>
+          <button type="button" aria-label="Phóng to" [disabled]="zoom() >= 2" (click)="changeZoom(0.25)">+</button>
+        </div>
+      </nav>
+    }
+    @if (loading()) {
+      <div class="viewer-state" role="status">Đang tải tài liệu...</div>
+    } @else if (error()) {
+      <div class="viewer-state">
+        <p role="alert">{{ error() }}</p>
+        <button type="button" (click)="retry()">Thử lại</button>
+      </div>
+    }
+    <div class="page-container" [hidden]="loading() || !!error()" [attr.aria-busy]="rendering()">
+      @if (rendering()) { <p role="status" class="render-status">Đang hiển thị trang...</p> }
+      <canvas #pageCanvas role="img" [style.visibility]="rendering() ? 'hidden' : 'visible'"
+        [attr.aria-label]="'Trang ' + currentPage() + ' của ' + documentTitle()"></canvas>
+    </div>
+    @if (downloadUrl(); as url) {
+      <footer>
+        <span>PDF gốc · {{ pageCount() > 0 ? pageCount() + ' trang' : 'Tệp đã tải lên' }}</span>
+        <a [href]="url" [download]="fileName()">Tải file PDF</a>
+      </footer>
+    }
+  </section>
+</div>

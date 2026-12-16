@@ -475,6 +475,16 @@ Implementation status: implemented as the focused physical-resource execution la
 
 # MVP Checklist
 
+## Inline document viewing
+
+* [x] Authenticated, tenant-scoped original PDF content endpoint with inline headers and range support.
+* [x] Open from Knowledge document rows, semantic search pages and expanded Chat citations.
+* [x] Locally bundled PDF.js with lazy loading, matching-version worker, page navigation and zoom.
+* [x] Responsive dialog, loading/error/retry, original download and cleanup on close/document change.
+* [x] PostgreSQL HTTP tests for tenant isolation, authentication, bytes/headers/ranges and storage failures.
+* [x] Frontend tests for cited pages, navigation/zoom, cancellation, late-load cleanup and retry/fallback.
+* [x] Real Docker UI verification of PDF rendering, zoom and opening Chat citation sources.
+
 ## Authentication
 
 * [x] Login

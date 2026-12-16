@@ -495,6 +495,14 @@ exposed.
 
 Knowledge is a first-class workspace for PDF upload, asynchronous processing status, retry after parsing failure, and semantic-search inspection with document, page, excerpt, and score. While documents are uploaded or processing, the list polls quietly without blocking the rest of the UI.
 
+Document list rows expose **Xem file** regardless of processing status. Search results and expanded
+Chat citations open the same document viewer at their referenced page. The viewer downloads the
+original PDF through authenticated HttpClient and renders its pages with lazy-loaded PDF.js in a
+responsive dialog. Page navigation, zoom, loading/error/retry, close/focus restoration and original
+file download are available. PDF.js worker/font/CMap/WASM assets come from the same pinned package
+and are served locally. Loading/render tasks are cancelled and download Blob URLs are revoked when
+the viewer changes or closes; access tokens and MinIO paths never appear in viewer URLs.
+
 Settings has Company, Users, and AI tabs. Admins can rename the company and manage tenant users. The AI tab shows the active Gemini models, key readiness, and a re-index action; it never accepts, stores, or renders provider credentials in browser state.
 
 Lý do:
