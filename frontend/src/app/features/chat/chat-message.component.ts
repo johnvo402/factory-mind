@@ -1,17 +1,19 @@
-import { Component, input } from '@angular/core';
+import { Component, input, signal } from '@angular/core';
+import { DocumentViewerComponent } from '../knowledge/document-viewer.component';
 import { UiIconComponent } from '../../shared/ui/ui-icon.component';
 import { ChatMessage } from './chat.models';
 import { MarkdownPipe } from './markdown.pipe';
 
 @Component({
   selector: 'app-chat-message',
-  imports: [MarkdownPipe, UiIconComponent],
+  imports: [MarkdownPipe, UiIconComponent, DocumentViewerComponent],
   templateUrl: './chat-message.component.html',
   styleUrl: './chat-message.component.scss',
 })
 export class ChatMessageComponent {
   readonly message = input.required<ChatMessage>();
   readonly streaming = input(false);
+  protected readonly preview = signal<ChatMessage['citations'][number] | null>(null);
 
   protected scoreLabel(score: number): string {
     return `Độ khớp ${Math.round(score * 100)}%`;

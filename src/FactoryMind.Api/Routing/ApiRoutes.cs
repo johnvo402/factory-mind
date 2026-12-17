@@ -31,6 +31,7 @@ public static class ApiRoutes {
     public static class Documents {
         public const string Group = Base + "/documents";
         public const string Root = "";
+        public const string Content = "/{documentId:guid}/content";
         public const string Process = "/{documentId:guid}/process";
         public const string Reindex = "/reindex";
     }

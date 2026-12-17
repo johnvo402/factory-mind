@@ -2,6 +2,7 @@
 .github
 .vs
 .vscode
+.var
 **/bin
 **/obj
 **/node_modules

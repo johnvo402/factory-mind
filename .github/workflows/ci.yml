@@ -157,7 +157,6 @@ jobs:
 
   containers:
     name: Production images
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [backend, frontend]
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -174,6 +173,9 @@ jobs:
       IMAGE_TAG: ${{ github.sha }}
       GITHUB_REPOSITORY_OWNER: ${{ github.repository_owner }}
       MINIO_BUCKET: factorymind
+      MINIO_IMAGE: factory-mind-minio:ci
+      MINIO_MC_IMAGE: factory-mind-mc:ci
+      APP_PULL_POLICY: never
       HTTP_PORT: 18080
 
     steps:
@@ -187,35 +189,54 @@ jobs:
         uses: docker/setup-buildx-action@v3
 
       - name: Log in to GitHub Container Registry
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build and publish API image
+      - name: Build API verification image
         uses: docker/build-push-action@v6
         with:
           context: .
           file: src/FactoryMind.Api/Dockerfile
-          push: true
-          tags: |
-            ghcr.io/${{ github.repository_owner }}/factory-mind-api:prod
-            ghcr.io/${{ github.repository_owner }}/factory-mind-api:${{ github.sha }}
+          load: true
+          tags: ghcr.io/${{ github.repository_owner }}/factory-mind-api:${{ github.sha }}
           cache-from: type=gha,scope=api
           cache-to: type=gha,mode=max,scope=api
 
-      - name: Build and publish frontend image
+      - name: Build frontend verification image
         uses: docker/build-push-action@v6
         with:
           context: .
           file: frontend/Dockerfile
-          push: true
-          tags: |
-            ghcr.io/${{ github.repository_owner }}/factory-mind-frontend:prod
-            ghcr.io/${{ github.repository_owner }}/factory-mind-frontend:${{ github.sha }}
+          load: true
+          tags: ghcr.io/${{ github.repository_owner }}/factory-mind-frontend:${{ github.sha }}
           cache-from: type=gha,scope=frontend
           cache-to: type=gha,mode=max,scope=frontend
+
+      - name: Build pinned MinIO server
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/minio.Dockerfile
+          target: server
+          load: true
+          tags: ${{ env.MINIO_IMAGE }}
+          cache-from: type=gha,scope=minio-server
+          cache-to: type=gha,mode=max,scope=minio-server
+
+      - name: Build pinned MinIO client
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/minio.Dockerfile
+          target: client
+          load: true
+          tags: ${{ env.MINIO_MC_IMAGE }}
+          cache-from: type=gha,scope=minio-client
+          cache-to: type=gha,mode=max,scope=minio-client
 
       - name: Verify explicit migration mode is idempotent
         run: |
@@ -231,6 +252,19 @@ jobs:
 
       - name: Verify isolated PostgreSQL and MinIO backup restore
         run: ./scripts/production/verify-backup-restore.sh
+
+      - name: Publish verified release images
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          for component in api frontend; do
+            image="ghcr.io/${GITHUB_REPOSITORY_OWNER}/factory-mind-${component}"
+            docker push "${image}:${GITHUB_SHA}"
+          done
+          for component in api frontend; do
+            image="ghcr.io/${GITHUB_REPOSITORY_OWNER}/factory-mind-${component}"
+            docker tag "${image}:${GITHUB_SHA}" "${image}:prod"
+            docker push "${image}:prod"
+          done
 
       - name: Tear down production verification stacks
         if: always()

@@ -79,6 +79,12 @@ public sealed class AiActionSafetyTests {
         Assert.Equal("propose_release_production_order", call.Name);
         Assert.Equal("PO-001", call.Arguments.GetProperty("number").GetString());
         Assert.Contains("\"functionDeclarations\"", handler.RequestBody);
+        using var request = JsonDocument.Parse(handler.RequestBody);
+        var declaration = request.RootElement.GetProperty("tools")[0].GetProperty("functionDeclarations")[0];
+        Assert.False(declaration.TryGetProperty("parameters", out _));
+        var schema = declaration.GetProperty("parametersJsonSchema");
+        Assert.False(schema.GetProperty("additionalProperties").GetBoolean());
+        Assert.Equal("number", Assert.Single(schema.GetProperty("required").EnumerateArray()).GetString());
         Assert.DoesNotContain("release_production_order\"", handler.RequestBody.Replace(
             "propose_release_production_order\"", string.Empty, StringComparison.Ordinal));
     }

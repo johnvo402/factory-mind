@@ -10,6 +10,11 @@ pull -> verified backup -> explicit migration -> API -> frontend -> health -> sm
 The moving `:prod` image tag is only a convenience pointer. None of the production scripts accepts it
 as a release identifier.
 
+CI verifies container images on pull requests and pushes. It builds the pinned MinIO server/client
+from source, then runs migration, production health/smoke, and isolated backup/restore checks before
+publishing application images. Only pushes to `main` publish SHA tags and advance `:prod`; pull
+requests never publish. Both API and migration containers use the Production environment.
+
 ## Host prerequisites
 
 - A supported 64-bit Linux distribution with current security updates.

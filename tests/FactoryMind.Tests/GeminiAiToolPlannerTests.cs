@@ -25,6 +25,12 @@ public sealed class GeminiAiToolPlannerTests {
         Assert.Empty(plan.Calls);
         Assert.Equal("/v1beta/models/test-model:generateContent", handler.RequestUri?.PathAndQuery);
         Assert.Contains("\"functionDeclarations\"", handler.RequestBody);
+        using var request = JsonDocument.Parse(handler.RequestBody);
+        var declaration = request.RootElement.GetProperty("tools")[0].GetProperty("functionDeclarations")[0];
+        Assert.False(declaration.TryGetProperty("parameters", out _));
+        var schema = declaration.GetProperty("parametersJsonSchema");
+        Assert.False(schema.GetProperty("additionalProperties").GetBoolean());
+        Assert.Equal("code", Assert.Single(schema.GetProperty("required").EnumerateArray()).GetString());
         Assert.Contains("\"functionCallingConfig\":{\"mode\":\"AUTO\"}", handler.RequestBody);
         Assert.DoesNotContain("streamGenerateContent", handler.RequestBody);
     }

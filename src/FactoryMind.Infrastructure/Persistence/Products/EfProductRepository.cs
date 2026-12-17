@@ -9,10 +9,14 @@ public sealed class EfProductRepository(FactoryMindDbContext dbContext) : IProdu
         Guid companyId,
         string? search,
         CancellationToken cancellationToken) {
-        var product = dbContext.Product.AsNoTracking().Where(p=>p.CompanyId == companyId);
-        if(!string.IsNullOrEmpty(search))
-        {
-            
+        var query = dbContext.Products
+            .AsNoTracking()
+            .Where(product => product.CompanyId == companyId);
+        if (search is not null) {
+            var pattern = $"%{search}%";
+            query = query.Where(product =>
+                EF.Functions.ILike(product.Code, pattern) ||
+                EF.Functions.ILike(product.Name, pattern));
         }
 
         return await query.OrderBy(product => product.Code).ToListAsync(cancellationToken);

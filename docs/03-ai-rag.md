@@ -1,5 +1,11 @@
 # 1. AI Overview
 
+Native Gemini function declarations transmit the registered JSON schemas through
+`parametersJsonSchema`, including `additionalProperties: false`. The `parameters` field uses
+Gemini's narrower Schema representation and rejects that JSON Schema keyword. This applies to
+both read-only tool planning and release-proposal planning; server-side argument validation remains
+the authority for tenant identity, allowed fields, and action confirmation.
+
 Mục tiêu của AI.
 
 FactoryMind AI chỉ làm **3 việc**.

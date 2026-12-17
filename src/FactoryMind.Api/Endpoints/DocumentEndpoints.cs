@@ -1,5 +1,6 @@
 using FactoryMind.Application.Common.Authorization;
 using FactoryMind.Application.Features.Knowledge;
+using FactoryMind.Application.Features.Knowledge.GetDocumentContent;
 using FactoryMind.Application.Features.Knowledge.GetDocuments;
 using FactoryMind.Application.Features.Knowledge.QueueDocumentProcessing;
 using FactoryMind.Application.Features.Knowledge.ReindexDocuments;
@@ -7,6 +8,7 @@ using FactoryMind.Application.Features.Knowledge.UploadDocument;
 using FactoryMind.Api.Routing;
 using Mediator;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Net.Http.Headers;
 
 namespace FactoryMind.Api.Endpoints;
 
@@ -35,6 +37,28 @@ public static class DocumentEndpoints {
         group.MapGet(ApiRoutes.Documents.Root, async (ISender sender, CancellationToken cancellationToken) => {
             return (await sender.Send(new GetDocumentsQuery(), cancellationToken)).ToHttpResult();
         });
+
+        group.MapGet(ApiRoutes.Documents.Content, async (
+            Guid documentId,
+            HttpResponse response,
+            ISender sender,
+            CancellationToken cancellationToken) => {
+                var result = await sender.Send(new GetDocumentContentQuery(documentId), cancellationToken);
+                if (result.IsFailure) {
+                    return result.ToHttpResult();
+                }
+
+                var document = result.Value!;
+                var disposition = new ContentDispositionHeaderValue("inline");
+                disposition.SetHttpFileName(document.FileName);
+                response.Headers.ContentDisposition = disposition.ToString();
+                response.Headers.CacheControl = "private, no-store";
+                response.Headers.XContentTypeOptions = "nosniff";
+                return Results.File(
+                    document.Content,
+                    DocumentUploadConstraints.PdfContentType,
+                    enableRangeProcessing: true);
+            });
 
         group.MapPost(ApiRoutes.Documents.Process, async (
             Guid documentId,

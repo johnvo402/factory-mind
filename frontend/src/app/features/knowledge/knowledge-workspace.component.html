@@ -82,6 +82,13 @@
               >
             </div>
             <p>{{ result.content }}</p>
+            <button
+              type="button"
+              class="view-result"
+              (click)="openDocument(result.documentId, result.documentTitle, result.fileName, result.pageNumber)"
+            >
+              <app-ui-icon name="file-text" [size]="16" /> Xem trang {{ result.pageNumber }}
+            </button>
           </article>
         }
       </section>
@@ -114,15 +121,20 @@
                 <span [class]="'status ' + document.status">{{ statusLabel(document.status) }}</span
                 ><small>{{ document.pageCount }} trang · {{ document.chunkCount }} đoạn</small>
               </div>
-              @if (document.status === 'failed') {
+              <div class="document-actions">
                 <button
                   type="button"
-                  [disabled]="store.isLoading()"
-                  (click)="store.process(document.id)"
+                  [attr.aria-label]="'Xem file ' + document.title"
+                  (click)="openDocument(document.id, document.title, document.fileName)"
                 >
-                  Thử lại
+                  <app-ui-icon name="file-text" [size]="16" /> Xem file
                 </button>
-              }
+                @if (document.status === 'failed') {
+                  <button type="button" [disabled]="store.isLoading()" (click)="store.process(document.id)">
+                    Thử lại
+                  </button>
+                }
+              </div>
               @if (document.processingError) {
                 <p class="processing-error">{{ document.processingError }}</p>
               }
@@ -133,3 +145,13 @@
     </section>
   </main>
 </section>
+
+@if (preview(); as document) {
+  <app-document-viewer
+    [documentId]="document.documentId"
+    [documentTitle]="document.title"
+    [fileName]="document.fileName"
+    [pageNumber]="document.pageNumber"
+    (closed)="preview.set(null)"
+  />
+}

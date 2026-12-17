@@ -53,9 +53,22 @@
               <span>{{ citation.fileName }}</span>
               <span>{{ scoreLabel(citation.score) }}</span>
             </footer>
+            <button type="button" class="view-source" (click)="preview.set(citation)">
+              <app-ui-icon name="file-text" [size]="16" /> Xem file · Trang {{ citation.pageNumber }}
+            </button>
           </details>
         }
       </section>
     }
   </div>
 </article>
+
+@if (preview(); as citation) {
+  <app-document-viewer
+    [documentId]="citation.documentId"
+    [documentTitle]="citation.documentTitle"
+    [fileName]="citation.fileName"
+    [pageNumber]="citation.pageNumber"
+    (closed)="preview.set(null)"
+  />
+}

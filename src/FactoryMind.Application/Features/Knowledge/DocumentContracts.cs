@@ -44,6 +44,8 @@ public sealed record DocumentResponse(
 
 public sealed record DocumentPageText(int PageNumber, string Content);
 
+public sealed record DocumentContentResponse(string FileName, Stream Content);
+
 public sealed record DocumentChunkDraft(int Sequence, int PageNumber, string Content);
 
 public sealed record DocumentEmbeddingDraft(
